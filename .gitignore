@@ -22,3 +22,6 @@ myenv/
 
 # design inspector screenshots
 .taste-skill/
+
+# Bank statements: personal data
+*.xlsx
