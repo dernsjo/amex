@@ -6,9 +6,9 @@
       "framework": "vite"
     },
     "backend": {
-      "root": ".",
+      "root": "backend",
       "framework": "fastapi",
-      "entrypoint": "api.index:app"
+      "entrypoint": "app.main:app"
     }
   },
   "rewrites": [

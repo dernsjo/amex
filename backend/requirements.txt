@@ -1,4 +1,4 @@
-# Also needs ../core (spending_core): install from the repo root, see README.md
+# What the backend needs; Vercel installs this file for the backend service.
 fastapi[standard]==0.115.8
 SQLAlchemy==2.0.38
 alembic==1.14.1

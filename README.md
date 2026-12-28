@@ -3,23 +3,21 @@ Monthly spend analysis, with optional expense splitting in a household.
 
 | Directory | What |
 |---|---|
-| `core/` | `spending_core`: framework-free domain logic (Amex parsing, categorization, settlement). Shared by everything below. |
-| `backend/` | FastAPI + SQLAlchemy API, Alembic migrations |
+| `backend/` | FastAPI + SQLAlchemy API, Alembic migrations, and `spending_core`, the framework-free domain logic |
 | `frontend/` | Vite + React + TypeScript UI |
 | `docs/ROADMAP.md` | The plan from PoC to a multi-household product |
 
 ## Setup (Python)
-Python 3.11+. One virtualenv at the repo root covers the core and backend.
+Python 3.11+. One virtualenv at the repo root is enough.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -e ./core -r backend/requirements-dev.txt   # run from the repo root
+pip install -r backend/requirements-dev.txt
 ```
 
 ## Tests
 ```bash
-pytest core
 cd backend && pytest
 cd frontend && npm run typecheck
 ```
@@ -54,10 +52,10 @@ sign-in and Postgres:
 | Service | Folder | Public path |
 |---|---|---|
 | `frontend` | `frontend/` (Vite) | everything else |
-| `backend` | repo root, entry `api/index.py` (FastAPI) | `/api/*` |
+| `backend` | `backend/` (FastAPI, `app.main:app`) | `/api/*` |
 
-The backend is rooted at the repo root because it needs `backend/` and `core/`. The browser calls it on the
-same domain, so neither service needs a binding to the other.
+Each service builds from its own folder. The browser calls the backend on the same domain, so neither
+service needs a binding to the other.
 
 **1. Close sign-ups in Supabase** (Authentication):
 - Sign In / Providers: turn off "Allow new users to sign up"; keep "Confirm email" on.

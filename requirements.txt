@@ -1,3 +1,0 @@
-# What Vercel installs for the backend service. spending_core is not installed there:
-# api/index.py puts core/src on the path. Locally, also `pip install -e ./core`.
--r backend/requirements.txt

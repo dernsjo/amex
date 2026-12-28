@@ -156,7 +156,7 @@ categorized by hand.
 ## 8. Phases
 
 ### Phase 0: Foundations ✅ (branch `phase-0-foundations`)
-- [x] Extract a framework-free `core/` package (`spending_core`): parsing,
+- [x] Extract a framework-free package (`spending_core`, now in `backend/`): parsing,
       categorization, N-member settlement, with tests
 - [x] Postgres via Docker Compose, Alembic migrations, settings from env
 - [x] CRA → Vite + TypeScript
