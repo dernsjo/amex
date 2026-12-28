@@ -40,3 +40,9 @@ def test_empty_list_is_open_locally_and_closed_on_vercel(anon, monkeypatch, verc
 @pytest.mark.parametrize("given", ["postgres://u:p@h/db", "postgresql://u:p@h/db", "postgresql+psycopg://u:p@h/db"])
 def test_postgres_urls_use_psycopg(given):
     assert Settings(database_url=given).database_url == "postgresql+psycopg://u:p@h/db"
+
+
+def test_vercel_without_a_database_says_so():
+    with pytest.raises(ValueError, match="DATABASE_URL is not set"):
+        Settings(vercel=True, database_url="sqlite:///x.db")
+    assert Settings(vercel=True, database_url="postgres://u:p@h/db").vercel
