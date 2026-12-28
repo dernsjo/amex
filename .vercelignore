@@ -1,0 +1,10 @@
+# The root requirements are for local development and the Streamlit PoC.
+/requirements.txt
+/src
+/data
+/brand
+.venv
+node_modules
+.env
+.env.*
+*.db

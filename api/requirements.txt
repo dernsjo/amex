@@ -1,0 +1,8 @@
+# What the Vercel function installs: keep in step with backend/requirements.txt
+fastapi==0.115.8
+SQLAlchemy==2.0.38
+alembic==1.14.1
+pydantic-settings==2.7.1
+psycopg[binary]==3.2.4
+python-multipart==0.0.20
+pyjwt[crypto]==2.10.1
