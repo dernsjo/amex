@@ -140,7 +140,7 @@ const CategoryPanel = ({ householdId, scopeName, onChanged }: Props) => {
                                 <span className="arrow" aria-hidden="true">
                                     →
                                 </span>
-                                <span>
+                                <span className="goes-to">
                                     <span className="sr-only">goes to </span>
                                     {r.category}
                                 </span>
