@@ -2,7 +2,8 @@ from datetime import date
 
 import pytest
 
-from spending_core import ImportFileError, ParsedTransaction, parse_amex_csv
+from spending_core import ImportFileError, ParsedTransaction, read_table
+from spending_core.importers import AmexSE
 
 # Synthetic data in the raw Amex export shape (comma decimals, Unicode minus).
 RAW = (
@@ -12,6 +13,10 @@ RAW = (
     '06/28/2025,BETALNING MOTTAGEN,"−1500,00"\n'
     ",,\n"
 )
+
+
+def parse_amex_csv(content):
+    return AmexSE().parse(read_table(content))
 
 
 def test_parses_raw_export():

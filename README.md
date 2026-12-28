@@ -6,11 +6,10 @@ Monthly spend analysis, with optional expense splitting in a household.
 | `core/` | `spending_core`: framework-free domain logic (Amex parsing, categorization, settlement). Shared by everything below. |
 | `backend/` | FastAPI + SQLAlchemy API, Alembic migrations |
 | `frontend/` | Vite + React + TypeScript UI |
-| `src/` | The original Streamlit PoC (now uses `spending_core`) |
 | `docs/ROADMAP.md` | The plan from PoC to a multi-household product |
 
 ## Setup (Python)
-Python 3.11+. One virtualenv at the repo root covers the core, backend and PoC.
+Python 3.11+. One virtualenv at the repo root covers the core and backend.
 
 ```bash
 python -m venv .venv
@@ -48,11 +47,6 @@ npm install
 npm run dev                          # http://localhost:5173
 ```
 
-Streamlit PoC:
-```bash
-streamlit run src/calculate_debt.py
-```
-
 ## Deploy (Vercel, invite only)
 One Vercel project from the repo root: the frontend as static files, the API as a Python function under
 `/api` (`vercel.json`, `api/index.py`), with Supabase for sign-in and Postgres.
@@ -86,7 +80,3 @@ Leave `VITE_API_URL` unset. Set the function region (Settings, Functions) near y
 
 **Adding someone:** add their email to `ALLOWED_EMAILS`, redeploy, and invite them under Supabase's
 Authentication, Users. **Removing someone:** take the email off the list and redeploy.
-
-## Notebooks
-Notebook output is stripped on commit; see
-https://gist.github.com/33eyes/431e3d432f73371509d176d0dfb95b6e

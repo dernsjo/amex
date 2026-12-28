@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tests.test_api import AMEX_CSV, add, upload, user_id
+from tests.test_api import AMEX_CSV, add, user_id
 
 BANK_CSV = (
     "Kontoutdrag;;;\n"

@@ -2,14 +2,13 @@ from fractions import Fraction
 
 import pytest
 
-from spending_core import Allocation, Line, Transfer, allocation_from_label, settle, settle_by_category, settle_up
+from spending_core import Allocation, Line, Transfer, settle, settle_by_category, settle_up
 
 S, P, O, X = Allocation.SHARED, Allocation.PERSONAL, Allocation.OUTLAY, Allocation.EXCLUDED
 EVEN = {"Axel": 1, "Ebba": 1}
 
 
-def test_matches_poc_formula():
-    # Reference: calculate_who_pays_what in the Streamlit PoC.
+def test_mixed_allocations():
     # shared 1000 + Axel 200 + Ebba 50 + outlay 300, excluded 999
     lines = [
         Line(100000, S),
@@ -61,27 +60,6 @@ def test_unknown_member_is_rejected():
 def test_invalid_weights(weights):
     with pytest.raises(ValueError):
         settle([], weights)
-
-
-@pytest.mark.parametrize(
-    ("label", "expected"),
-    [
-        ("Delad", (S, None)),
-        ("Split", (S, None)),
-        ("Utlägg", (O, None)),
-        ("Outlay", (O, None)),
-        ("Excludera", (X, None)),
-        ("Exclude", (X, None)),
-        ("Ebba", (P, "Ebba")),
-    ],
-)
-def test_allocation_from_label(label, expected):
-    assert allocation_from_label(label, EVEN) == expected
-
-
-def test_unknown_label():
-    with pytest.raises(ValueError, match="Unknown paid-by label"):
-        allocation_from_label("Nobody", EVEN)
 
 
 def test_settle_by_category():

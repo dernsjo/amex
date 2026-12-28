@@ -218,10 +218,6 @@ strong {
     text-decoration-color: var(--line);
     transition: text-decoration-color var(--t-hover) ease;
 }
-.link-accent {
-    color: var(--accent);
-    text-decoration-color: currentColor;
-}
 @media (hover: hover) and (pointer: fine) {
     .btn:hover:not(:disabled) {
         background: var(--surface-2);
@@ -628,9 +624,6 @@ strong {
 .span-5 {
     grid-column: span 5;
 }
-.span-6 {
-    grid-column: span 6;
-}
 
 /* Month stepper */
 .month {
@@ -863,13 +856,6 @@ strong {
 }
 .tile-3 {
     background: var(--field-3);
-}
-.tile-4 {
-    background: var(--field-4);
-}
-.tile-ink {
-    background: var(--ink);
-    color: var(--bg);
 }
 .tile .head {
     max-width: 18ch;
@@ -1220,11 +1206,6 @@ strong {
 }
 
 /* ---------- setup ---------- */
-.setup-nav {
-    display: flex;
-    gap: var(--share-gap);
-    flex-wrap: wrap;
-}
 .weights {
     display: grid;
     gap: 1rem;
@@ -1428,8 +1409,7 @@ strong {
         padding-bottom: 1rem;
     }
     .span-7,
-    .span-5,
-    .span-6 {
+    .span-5 {
         grid-column: 1 / -1;
     }
     .edit-grid {

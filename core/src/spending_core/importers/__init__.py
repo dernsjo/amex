@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from ..errors import ImportFileError
-from .amex import AmexSE, parse_amex_csv
+from .amex import AmexSE
 from .base import Importer, ParsedTransaction
 from .csv_mapping import CsvMapping, CsvMappingImporter, guess_mapping
 from .table import Row, Table, read_table
@@ -85,7 +85,6 @@ __all__ = [
     "Table",
     "guess_mapping",
     "importer_for",
-    "parse_amex_csv",
     "read_table",
     "resolve",
 ]
