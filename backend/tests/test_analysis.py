@@ -28,16 +28,16 @@ def test_household_summary_counts_shared_spending(couple, axel, ebba):
     household_id, account_id = couple
     add(axel, account_id, 1000, "ICA MAXI", booked_on=on(JULY))
     add(axel, account_id, 300, "SL", booked_on=on(JULY))
-    add(axel, account_id, 99, "Shoes", booked_on=on(JULY), member_id=user_id(ebba))  # not shared
+    add(axel, account_id, 99, "Shoes", booked_on=on(JULY), member_id=user_id(ebba))  # hers, but still the household's spending
     add(axel, account_id, 500, "ICA MAXI", booked_on=on(JUNE))
     ebba.put("/budgets", params={"household_id": household_id}, json={"category": "Groceries", "amount_minor": 150000})
 
     result = summary(ebba, JULY, household_id)
     groceries = next(line for line in result["lines"] if line["category"] == "Groceries")
     assert (groceries["target_minor"], groceries["spent_minor"]) == (150000, 100000)
-    assert result["spent_minor"] == 130000
+    assert result["spent_minor"] == 139900
     assert result["previous_spent_minor"] == 50000
-    assert [t["description"] for t in result["largest"]] == ["ICA MAXI", "SL"]
+    assert [t["description"] for t in result["largest"]] == ["ICA MAXI", "SL", "Shoes"]
 
 
 def test_my_summary_counts_my_share(couple, axel, ebba):
@@ -204,7 +204,7 @@ def test_analysis_per_category_and_member(couple, axel, ebba):
     r = ebba.get("/analysis", params={"month": JULY, "household_id": household_id})
     assert r.status_code == 200, r.text
     result = r.json()
-    assert (result["spent_minor"], result["previous_spent_minor"]) == (130000, 49000)
+    assert (result["spent_minor"], result["previous_spent_minor"]) == (150000, 49000)
     rows = [(c["category"], c["spent_minor"], c["previous_minor"]) for c in result["categories"]]
     assert rows[0] == ("Groceries", 100000, 40000)
     assert ("Travel", 0, 9000) in rows  # gone this month, still compared
@@ -215,6 +215,32 @@ def test_analysis_per_category_and_member(couple, axel, ebba):
 
     mine = axel.get("/analysis", params={"month": JULY}).json()
     assert mine["spent_minor"] == 65000 and mine["members"] == []
+
+
+def test_analysis_budget_shared_and_personal(couple, axel, ebba):
+    household_id, account_id = couple
+    hers = ebba.post("/accounts", json={"name": "Joint", "household_id": household_id}).json()["id"]
+    add(axel, account_id, 1000, "ICA MAXI", booked_on=on(JULY))
+    add(ebba, hers, 250, "ICA NARA", booked_on=on(JULY))
+    add(axel, account_id, 70, "Shoes", booked_on=on(JULY), member_id=user_id(ebba), category="Shopping")
+    for category, amount in (("Groceries", 110000), ("Travel", 50000)):
+        axel.put("/budgets", params={"household_id": household_id}, json={"category": category, "amount_minor": amount})
+
+    result = axel.get("/analysis", params={"month": JULY, "household_id": household_id}).json()
+    rows = {c["category"]: c for c in result["categories"]}
+    assert (rows["Groceries"]["spent_minor"], rows["Groceries"]["target_minor"]) == (125000, 110000)
+    assert (rows["Travel"]["spent_minor"], rows["Travel"]["target_minor"]) == (0, 50000)  # budgeted, unused
+    assert result["target_minor"] == 160000
+    members = {m["display_name"]: m for m in result["members"]}
+    assert members["ebba"]["personal_by_category"] == {"Shopping": 7000}
+    assert members["axel"]["personal_by_category"] == {}
+    assert result["spent_minor"] == 132000  # personal purchases count against the household's budget
+    listed = [(t["description"], t["allocation"], t["member_id"]) for t in result["transactions"]]
+    assert sorted(listed) == [
+        ("ICA MAXI", "shared", None),
+        ("ICA NARA", "shared", None),
+        ("Shoes", "personal", user_id(ebba)),
+    ]
 
 
 def test_transactions_say_which_month_they_count_toward(couple, axel):

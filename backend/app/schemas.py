@@ -309,6 +309,7 @@ class AnalysisCategory(BaseModel):
     category: str
     spent_minor: int
     previous_minor: int  # the month before
+    target_minor: int | None  # this month's budget, if there is one
 
 
 class AnalysisMember(Person):
@@ -316,6 +317,9 @@ class AnalysisMember(Person):
 
     amount_minor: int
     by_category: dict[str, int]  # categories with nothing are left out
+    # Marked as theirs. What isn't anyone's personal spending is shared.
+    personal_minor: int
+    personal_by_category: dict[str, int]
 
 
 class Analysis(BaseModel):
@@ -324,6 +328,8 @@ class Analysis(BaseModel):
     previous_spent_minor: int
     categories: list[AnalysisCategory]  # largest first; includes last month's categories with nothing this month
     members: list[AnalysisMember]  # a household's view only
+    target_minor: int  # all of this month's budgets together
+    transactions: list[Transaction]  # what counts toward this month, newest first
 
 
 # Settlement

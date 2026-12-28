@@ -1,5 +1,3 @@
-# The root requirements are for local development; the function has its own in api/.
-/requirements.txt
 /brand
 .venv
 node_modules

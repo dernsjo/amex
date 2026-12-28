@@ -1,7 +1,8 @@
 """What was spent: budgets against spending, monthly summaries, trends and settlements.
 
 What counts as spending depends on the view. For a household it's what's shared
-on the accounts shared into it. For a user it's their own share of everything
+on the accounts shared into it plus what's marked personal for a member there; the
+card is the household's, whoever a purchase is for. For a user it's their own share of everything
 they can see: their personal spending plus their weighted share of each
 household's shared spending, as in the settlement.
 
@@ -108,7 +109,8 @@ def _own_share(db: Session, user: models.User, start: dt.date, end: dt.date) -> 
 def spent(db: Session, scope: Scope, viewer: models.User, start: dt.date, end: dt.date) -> dict[Key, int]:
     """Spending per month and category from `start` up to (not including) `end`."""
     if scope.household_id is not None:
-        return {key: result.shared for key, result in _settle_by_month(db, scope.household_id, start, end).items()}
+        results = _settle_by_month(db, scope.household_id, start, end)
+        return {key: sum(result.per_member.values()) for key, result in results.items()}
     return _own_share(db, viewer, start, end)
 
 
@@ -116,8 +118,11 @@ def counted_transactions(db: Session, scope: Scope, viewer: models.User):
     """The transactions that count toward a view's spending, as a query to narrow down."""
     query = select(models.Transaction)
     if scope.household_id is not None:
+        members = select(models.Membership.user_id).where(models.Membership.household_id == scope.household_id)
         return query.where(
-            models.Transaction.account_id.in_(scope.account_ids()), models.Transaction.allocation == Allocation.SHARED
+            models.Transaction.account_id.in_(scope.account_ids()),
+            (models.Transaction.allocation == Allocation.SHARED)
+            | ((models.Transaction.allocation == Allocation.PERSONAL) & models.Transaction.member_id.in_(members)),
         )
     return query.where(
         models.Transaction.account_id.in_(visible_account_ids(viewer)),
@@ -191,38 +196,63 @@ def trends(db: Session, scope: Scope, viewer: models.User, first: dt.date, last:
 
 
 def breakdown(db: Session, scope: Scope, viewer: models.User, month: dt.date) -> schemas.Analysis:
-    """Where a month's money went, per category against the month before, and for a household, per member."""
+    """Where a month's money went, per category against its budget and the month before, the
+    transactions behind it, and for a household, what each member paid and is responsible for."""
     before = previous_month(month)
-    now = _per_category(spent(db, scope, viewer, month, next_month(month)))
+    budget = budget_month(db, scope, viewer, month)
+    targets = {line.category: line.target_minor for line in budget.lines if line.target_minor is not None}
+    now = {line.category: line.spent_minor for line in budget.lines if line.spent_minor}
     then = _per_category(spent(db, scope, viewer, before, month))
     rows = [
-        schemas.AnalysisCategory(category=c, spent_minor=now.get(c, 0), previous_minor=then.get(c, 0))
-        for c in set(now) | set(then)
+        schemas.AnalysisCategory(
+            category=c, spent_minor=now.get(c, 0), previous_minor=then.get(c, 0), target_minor=targets.get(c)
+        )
+        for c in set(now) | set(then) | set(targets)
     ]
-    rows.sort(key=lambda r: (-r.spent_minor, -r.previous_minor, r.category))
-    members = []
-    if scope.household_id is not None:
-        by_member: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        for (_, category), result in _settle_by_month(db, scope.household_id, month, next_month(month)).items():
-            for user_id, amount in result.per_member.items():
-                if amount:
-                    by_member[user_id][category] += amount
-        household = db.get(models.Household, scope.household_id)
-        members = [
-            schemas.AnalysisMember(
-                **person(m.user).model_dump(),
-                amount_minor=sum(by_member[m.user_id].values()),
-                by_category=dict(by_member[m.user_id]),
-            )
-            for m in household.memberships
-        ]
+    rows.sort(key=lambda r: (-r.spent_minor, -r.previous_minor, -(r.target_minor or 0), r.category))
+    transactions = [
+        schemas.Transaction.model_validate(t)
+        for t in db.scalars(
+            counted_transactions(db, scope, viewer)
+            .where(_between(month, next_month(month)))
+            .order_by(models.Transaction.booked_on.desc(), models.Transaction.id.desc())
+        )
+    ]
+    for t in transactions:
+        t.category = t.category or FALLBACK_CATEGORY
     return schemas.Analysis(
         month=month_label(month),
         spent_minor=sum(now.values()),
         previous_spent_minor=sum(then.values()),
         categories=rows,
-        members=members,
+        members=_members(db, scope.household_id, month, transactions) if scope.household_id is not None else [],
+        target_minor=budget.target_minor,
+        transactions=transactions,
     )
+
+
+def _members(
+    db: Session, household_id: int, month: dt.date, transactions: list[schemas.Transaction]
+) -> list[schemas.AnalysisMember]:
+    share: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for (_, category), result in _settle_by_month(db, household_id, month, next_month(month)).items():
+        for user_id, amount in result.per_member.items():
+            if amount:
+                share[user_id][category] += amount
+    personal: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for t in transactions:
+        if t.allocation == Allocation.PERSONAL:
+            personal[t.member_id][t.category] += t.amount_minor
+    return [
+        schemas.AnalysisMember(
+            **person(m.user).model_dump(),
+            amount_minor=sum(share[m.user_id].values()),
+            by_category=dict(share[m.user_id]),
+            personal_minor=sum(personal[m.user_id].values()),
+            personal_by_category=dict(personal[m.user_id]),
+        )
+        for m in db.get(models.Household, household_id).memberships
+    ]
 
 
 def _per_category(spent_by_key: dict[Key, int]) -> dict[str, int]:

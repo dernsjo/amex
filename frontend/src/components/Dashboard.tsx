@@ -95,7 +95,7 @@ const Dashboard = ({ householdId, householdName, month, onMonthChange, transacti
     const change = summary ? summary.spent_minor - summary.previous_spent_minor : 0;
     const target = summary?.target_minor ?? 0;
     const spent = summary?.spent_minor ?? 0;
-    const whose = householdName ? `shared in ${householdName}` : "spent by you";
+    const whose = householdName ? `spent in ${householdName}` : "spent by you";
 
     return (
         <div className="view">

@@ -199,7 +199,7 @@ export function Home({ initialHouseholdId = null }: { initialHouseholdId?: numbe
         <div className="shell">
             <header className="rail">
                 <div className="rail-top">
-                    <a href="#overview" onClick={() => go("overview")} aria-label="Leva, overview" style={{ textDecoration: "none" }}>
+                    <a href="#overview" onClick={() => go("overview")} aria-label="Split, overview" style={{ textDecoration: "none" }}>
                         <Wordmark />
                     </a>
                     <button

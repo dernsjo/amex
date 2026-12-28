@@ -367,7 +367,7 @@ export const deleteRule = async (householdId: number | null, ruleId: number) => 
     await api.delete(`/category-rules/${ruleId}`, scope(householdId));
 };
 
-/** Targets against spending: shared spending for a household, your own share for you. */
+/** Targets against spending: shared and personal spending for a household, your own share for you. */
 export const getBudgets = async (householdId: number | null, month: string) =>
     (await api.get<BudgetMonth>("/budgets", { params: { ...scope(householdId).params, month } })).data;
 
@@ -389,9 +389,16 @@ export interface Analysis {
     month: string; // YYYY-MM
     spent_minor: number;
     previous_spent_minor: number;
-    categories: { category: string; spent_minor: number; previous_minor: number }[]; // largest first
+    categories: { category: string; spent_minor: number; previous_minor: number; target_minor: number | null }[]; // largest first
     // A household's view only: what each member is responsible for, personal purchases included.
-    members: (Person & { amount_minor: number; by_category: Record<string, number> })[];
+    members: (Person & {
+        amount_minor: number;
+        by_category: Record<string, number>;
+        personal_minor: number; // marked as theirs; what nobody's marked for is shared
+        personal_by_category: Record<string, number>;
+    })[];
+    target_minor: number; // all of this month's budgets together
+    transactions: Transaction[]; // what counts toward the month, newest first
 }
 
 /** Where a month's money went, per category against the month before, and per member in a household. */

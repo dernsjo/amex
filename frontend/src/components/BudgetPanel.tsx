@@ -83,7 +83,7 @@ const BudgetPanel = ({ householdId, month, onMonthChange, transactions, categori
                     <h1 className="head">{householdId ? "Shared budget" : "Your budget"}</h1>
                     <p>
                         {householdId
-                            ? "Spending marked shared on the household's accounts."
+                            ? "Shared and personal spending on the household's accounts."
                             : "Your own share: your personal spending plus your part of each household's shared spending."}
                     </p>
                 </div>

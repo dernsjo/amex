@@ -1,9 +1,9 @@
 {
-  "short_name": "Leva",
-  "name": "Leva: money, for the way you live",
+  "short_name": "Split",
+  "name": "Split: money, for the way you live",
   "icons": [
     {
-      "src": "leva-mark.svg",
+      "src": "split-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     },

@@ -14,7 +14,7 @@ Python 3.11+. One virtualenv at the repo root covers the core and backend.
 ```bash
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r backend/requirements-dev.txt   # run from the repo root
+pip install -e ./core -r backend/requirements-dev.txt   # run from the repo root
 ```
 
 ## Tests
@@ -48,8 +48,16 @@ npm run dev                          # http://localhost:5173
 ```
 
 ## Deploy (Vercel, invite only)
-One Vercel project from the repo root: the frontend as static files, the API as a Python function under
-`/api` (`vercel.json`, `api/index.py`), with Supabase for sign-in and Postgres.
+One Vercel project with two [services](https://vercel.com/docs/services) (`vercel.json`), with Supabase for
+sign-in and Postgres:
+
+| Service | Folder | Public path |
+|---|---|---|
+| `frontend` | `frontend/` (Vite) | everything else |
+| `backend` | repo root, entry `api/index.py` (FastAPI) | `/api/*` |
+
+The backend is rooted at the repo root because it needs `backend/` and `core/`. The browser calls it on the
+same domain, so neither service needs a binding to the other.
 
 **1. Close sign-ups in Supabase** (Authentication):
 - Sign In / Providers: turn off "Allow new users to sign up"; keep "Confirm email" on.

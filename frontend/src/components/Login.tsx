@@ -29,7 +29,7 @@ const BrandPanel = () => {
     const theirs = 100 - yours;
     const owed = Math.round((BILL_MINOR * theirs) / 100);
     return (
-        <aside className="auth-brand" aria-label="About Leva">
+        <aside className="auth-brand" aria-label="About Split">
             <div className="auth-motif" aria-hidden="true">
                 <span className="a" style={{ flexGrow: yours, flexBasis: 0 }} />
                 <span className="b" style={{ flexGrow: theirs, flexBasis: 0 }} />
@@ -81,7 +81,7 @@ export const AuthLayout = ({ children }: { children: ReactNode }) => (
         <main className="auth-form">
             <Wordmark />
             <div className="auth-form-body rise">{children}</div>
-            <p className="auth-foot">Leva reads your statements. It never moves money.</p>
+            <p className="auth-foot">Split reads your statements. It never moves money.</p>
         </main>
         <BrandPanel />
     </div>

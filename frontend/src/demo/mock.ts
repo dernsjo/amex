@@ -136,7 +136,7 @@ const analysis: Analysis = {
     spent_minor: budget.spent_minor,
     previous_spent_minor: 11_904_10,
     categories: budget.lines
-        .map((l, i) => ({ category: l.category, spent_minor: l.spent_minor, previous_minor: Math.round(l.spent_minor * (previousShare[i] ?? 1)) }))
+        .map((l, i) => ({ category: l.category, spent_minor: l.spent_minor, previous_minor: Math.round(l.spent_minor * (previousShare[i] ?? 1)), target_minor: l.target_minor }))
         .filter((c) => c.spent_minor || c.previous_minor)
         .sort((a, b) => b.spent_minor - a.spent_minor),
     // Split 3:2, as the household's weights say; Sam's health purchase is personal.
@@ -147,8 +147,21 @@ const analysis: Analysis = {
                 .map((l): [string, number] => [l.category, l.category === "Health" ? (k === 1 ? l.spent_minor : 0) : Math.round((l.spent_minor * (k === 0 ? 3 : 2)) / 5)])
                 .filter(([, v]) => v),
         );
-        return { ...p, by_category, amount_minor: Object.values(by_category).reduce((a, b) => a + b, 0) };
+        const personal_by_category: Record<string, number> = {};
+        for (const t of transactions) {
+            if (t.allocation !== "personal" || t.member_id !== p.user_id || !t.category) continue;
+            personal_by_category[t.category] = (personal_by_category[t.category] ?? 0) + t.amount_minor;
+        }
+        return {
+            ...p,
+            by_category,
+            amount_minor: Object.values(by_category).reduce((a, b) => a + b, 0),
+            personal_by_category,
+            personal_minor: Object.values(personal_by_category).reduce((a, b) => a + b, 0),
+        };
     }),
+    target_minor: budget.target_minor,
+    transactions: transactions.filter((t) => t.allocation === "shared" || t.allocation === "personal"),
 };
 
 const settlement: Settlement = {

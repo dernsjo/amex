@@ -12,7 +12,7 @@ The API URL defaults to `http://localhost:8000`; override with `VITE_API_URL`
 in `.env.local` (see `.env.example`).
 
 ## Design
-The look follows the Leva brand kit (`../brand/kit/project/README.md`): one
+The look follows the brand kit (`../brand/kit/project/README.md`): one
 stylesheet of tokens and classes in `src/styles.css`, shared pieces (the logo,
 `ShareBar`, `Segmented`, `MonthStepper`, confirm/prompt dialogs) in
 `src/components/ui.tsx`. The views live in the URL hash (`#overview`,

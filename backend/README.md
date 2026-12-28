@@ -51,11 +51,11 @@ store the category by name, so the same name adds up across scopes in "My view".
   re-runs the rules on transactions nobody categorized by hand
   (`transactions.category_manual`).
 - `/budgets?month=YYYY-MM`: targets (every month, or one month's override) against
-  spending: shared spending for a household, your own share for you.
+  spending: shared and personal spending for a household, your own share for you.
 
 ## Analysis and settlement
 Spending is counted the same way everywhere (`app/analysis.py`): for a household,
-what's shared on its accounts; for you, your own share of everything you can see.
+what's shared or personal on its accounts; for you, your own share of everything you can see.
 - `/summary?month=YYYY-MM`: budget lines, the largest spending, last month's total.
 - `/trends?from=YYYY-MM&to=YYYY-MM`: spending per month and category (at most 36 months).
 - `/households/{id}/settlement?month=`: each member's share, what they paid (spending

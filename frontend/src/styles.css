@@ -1,4 +1,4 @@
-/* Leva — app styles.
+/* Split — app styles.
    Every colour, size and duration is a token; components reference tokens only.
    The brand's one motif is the share: a block cut into parts with a 4px gap
    (the logo, budget bars, split weights, settlement). Corners are square everywhere. */
@@ -1598,23 +1598,54 @@ strong {
     font-variant-numeric: tabular-nums;
     text-align: right;
 }
-.cat-track {
+.budget-bar {
     grid-column: 1 / -1;
-    height: 0.5rem;
+    position: relative;
     display: block;
+    height: 0.75rem;
 }
-.cat-fill {
-    display: block;
+.budget-fill {
+    display: flex;
+    gap: 2px;
     height: 100%;
-    min-width: 2px;
-    background: var(--chart-rest);
-    transition: background-color var(--t-hover) ease;
 }
-.cat-row:hover .cat-fill {
+.budget-fill > span {
+    flex-basis: 0;
+    min-width: 2px;
+    background: var(--muted);
+}
+.budget-mark {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    width: 3px;
+    margin-left: -3px;
     background: var(--ink);
 }
-.cat-row[aria-pressed="true"] .cat-fill {
-    background: var(--accent);
+.cat-row[aria-pressed="true"] {
+    background: var(--surface-2);
+    box-shadow: inset 4px 0 0 var(--accent);
+}
+.budget-total {
+    display: grid;
+    gap: 0.6rem;
+}
+.budget-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    max-width: none;
+}
+.legend {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: var(--step-small);
 }
 .cat-meta {
     grid-column: 1 / -1;

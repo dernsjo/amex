@@ -1,6 +1,6 @@
 """Spending for a month or a range of months: yours, or with `?household_id=` a household's.
 
-A household's view counts shared spending; yours counts your own share, as budgets do.
+A household's view counts shared and members' personal spending; yours counts your own share, as budgets do.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -54,5 +54,7 @@ def get_analysis(
     user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Spending per category against the month before; for a household, also what each member is responsible for."""
-    return analysis.breakdown(db, where, user, month_start(month))
+    """Spending per category against its budget and the month before, with the transactions behind it."""
+    result = analysis.breakdown(db, where, user, month_start(month))
+    db.commit()  # the default categories, if this was the first look
+    return result
