@@ -583,6 +583,7 @@ strong {
 }
 .view {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--block);
     max-width: 82rem;
 }
@@ -685,7 +686,7 @@ strong {
     gap: 1.25rem;
 }
 .total-figure {
-    font-size: var(--step-display);
+    font-size: min(var(--step-display), 12vw); /* a six-figure sum still fits a phone */
     line-height: 0.95;
     letter-spacing: -0.04em;
     font-weight: 600;
@@ -1417,14 +1418,42 @@ strong {
     }
     .budget-row {
         grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "cat left"
+            "fig fig"
+            "bar bar";
+    }
+    .budget-row .cat {
+        grid-area: cat;
+    }
+    .budget-row .remaining {
+        grid-area: left;
+    }
+    .budget-row .of-target {
+        grid-area: fig;
+        text-align: left;
+        white-space: normal;
     }
     .budget-row .share {
-        grid-column: 1 / -1;
-        order: 3;
+        grid-area: bar;
     }
     .rule {
         grid-template-columns: minmax(0, 1fr) auto;
-        padding-right: 0;
+        grid-template-areas:
+            "pattern delete"
+            "category delete";
+        gap: 0.15rem 1rem;
+        padding-right: 0.6rem;
+    }
+    .rule .pattern {
+        grid-area: pattern;
+        overflow-wrap: anywhere;
+    }
+    .rule .goes-to {
+        grid-area: category;
+    }
+    .rule .btn {
+        grid-area: delete;
     }
     .rule .arrow {
         display: none;
@@ -1496,6 +1525,38 @@ strong {
     .table-stack .select {
         min-width: 12rem;
     }
+    .table-purchases tr {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "desc desc desc amount"
+            "date cat who who";
+    }
+    .table-purchases td[data-label]::before {
+        content: none;
+    }
+    .table-purchases td:first-child {
+        grid-area: date;
+        font-weight: 400;
+        font-size: var(--step-small);
+        color: var(--muted);
+    }
+    .table-purchases .cell-desc {
+        grid-area: desc;
+        min-width: 0;
+    }
+    .table-purchases .cell-category {
+        grid-area: cat;
+        font-size: var(--step-small);
+    }
+    .table-purchases .cell-who {
+        grid-area: who;
+        font-size: var(--step-small);
+    }
+    .table-purchases td.num {
+        grid-area: amount;
+        font-weight: 600;
+    }
     .table-txn tbody tr:not(.edit-panel) {
         display: grid;
         grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -1555,6 +1616,31 @@ strong {
     }
     .drop {
         min-height: 18rem;
+    }
+}
+
+/* ---------- touch ---------- */
+@media (pointer: coarse) {
+    /* iOS zooms the page when a field with text under 16px is focused. */
+    .input,
+    .select,
+    .input-small,
+    .select-small,
+    .period-pick input {
+        font-size: max(1rem, 16px);
+    }
+    /* A larger area to tap than the underlined text itself. */
+    .link,
+    .auth-links button,
+    .target-btn {
+        position: relative;
+    }
+    .link::after,
+    .auth-links button::after,
+    .target-btn::after {
+        content: "";
+        position: absolute;
+        inset: -0.6rem -0.25rem;
     }
 }
 
@@ -1781,11 +1867,34 @@ strong {
         box-shadow: 0 -1px 0 var(--line);
     }
     .review-row {
-        grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .review-row .cell-date {
+        grid-column: 1 / -1;
+        font-size: var(--step-small);
     }
     .review-category {
-        grid-column: 2 / -1;
+        grid-column: 1 / -1;
         justify-self: start;
+    }
+    .review-aside.panel {
+        gap: 0.5rem;
+        padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    }
+    .review-aside .detail {
+        display: none;
+    }
+    .review-aside .lead {
+        font-size: var(--step-body);
+    }
+    .review-actions {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .review-actions .btn {
+        flex: 1 1 auto;
+        padding-inline: 0.75rem;
+        font-size: var(--step-small);
     }
     .review-choice {
         grid-column: 1 / -1;

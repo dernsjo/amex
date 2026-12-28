@@ -125,14 +125,14 @@ const BudgetPanel = ({ householdId, month, onMonthChange, transactions, categori
                                     <li key={line.category} className="budget-row rise" style={{ ["--i" as string]: Math.min(i, 10) }}>
                                         <span className="cat">{line.category}</span>
                                         <ShareBar parts={budgetParts(line.spent_minor, line.target_minor)} />
-                                        <span className="fig">
+                                        <span className="fig of-target">
                                             {kr(line.spent_minor)} of{" "}
                                             <button className="target-btn" onClick={() => startEditing(line)}>
                                                 {line.target_minor === null ? "no target" : kr(line.target_minor)}
                                             </button>
                                             {line.override_minor !== null && <span className="muted"> this month</span>}
                                         </span>
-                                        <span className={`fig${lineLeft !== null && lineLeft < 0 ? " left-over" : ""}`}>
+                                        <span className={`fig remaining${lineLeft !== null && lineLeft < 0 ? " left-over" : ""}`}>
                                             {lineLeft === null ? "" : lineLeft >= 0 ? `${kr(lineLeft)} left` : `${kr(-lineLeft)} over`}
                                         </span>
                                         {editing && (

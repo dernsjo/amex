@@ -245,7 +245,7 @@ const StatementReview = ({ accountId, importId, accounts, categoriesFor, onChang
                 </section>
 
                 <aside className="review-aside panel" aria-label={isCard ? "The bill so far" : "The statement so far"}>
-                    <p className="small muted">{isCard ? "The bill so far" : "Each one's part so far"}</p>
+                    <p className="small muted detail">{isCard ? "The bill so far" : "Each one's part so far"}</p>
                     {review && (
                         <>
                             <ul className="review-split">
@@ -258,7 +258,7 @@ const StatementReview = ({ accountId, importId, accounts, categoriesFor, onChang
                                         </li>
                                     ))}
                             </ul>
-                            <p className="small muted">
+                            <p className="small muted detail">
                                 {kr(review.split.total_minor)} in all
                                 {review.split.outlay_minor > 0 &&
                                     `, ${kr(review.split.outlay_minor)} of it outlays in ${review.split.owner.display_name}'s part`}

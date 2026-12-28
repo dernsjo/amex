@@ -246,7 +246,7 @@ const Analysis = ({ householdId, householdName, month, onMonthChange, latestMont
                         <p className="muted">No purchases here.</p>
                     ) : (
                         <div className="table-wrap">
-                            <table className="table table-stack">
+                            <table className="table table-stack table-purchases">
                                 <thead>
                                     <tr>
                                         <th>Date</th>
@@ -260,9 +260,9 @@ const Analysis = ({ householdId, householdName, month, onMonthChange, latestMont
                                     {listed.map((t) => (
                                         <tr key={t.id}>
                                             <td data-label="Date">{dayName(t.booked_on)}</td>
-                                            <td data-label="Description">{t.description}</td>
-                                            {category === null && <td data-label="Category">{t.category}</td>}
-                                            {members.length > 0 && <td data-label="For">{forWhom(t)}</td>}
+                                            <td className="cell-desc" data-label="Description">{t.description}</td>
+                                            {category === null && <td className="cell-category" data-label="Category">{t.category}</td>}
+                                            {members.length > 0 && <td className="cell-who" data-label="For">{forWhom(t)}</td>}
                                             <td className="num" data-label="Amount">
                                                 {kr(t.amount_minor)}
                                             </td>
