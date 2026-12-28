@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from .settings import settings
 
@@ -10,7 +11,10 @@ class Base(DeclarativeBase):
 
 def make_engine(url: str, **kwargs):
     if not url.startswith("sqlite"):
-        return create_engine(url, **kwargs)
+        if settings.vercel:  # serverless: leave pooling to the database's pooler
+            kwargs.setdefault("poolclass", NullPool)
+        # No prepared statements: a transaction-mode pooler can't keep them.
+        return create_engine(url, connect_args={"prepare_threshold": None}, **kwargs)
     engine = create_engine(url, connect_args={"check_same_thread": False}, **kwargs)
 
     # SQLite ignores foreign keys (and so ON DELETE CASCADE) unless asked, per connection.

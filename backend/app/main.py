@@ -10,7 +10,7 @@ from .settings import settings
 logger = logging.getLogger(__name__)
 
 # Schema is managed by Alembic: run `alembic upgrade head` before starting.
-app = FastAPI(title="Spending API")
+app = FastAPI(title="Spending API", openapi_url=None if settings.vercel else "/openapi.json")
 
 
 # Starlette answers an unhandled exception outside every middleware, so that 500

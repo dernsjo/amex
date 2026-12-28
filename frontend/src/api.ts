@@ -2,7 +2,8 @@ import axios from "axios";
 import { supabase } from "./supabase";
 
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000",
+    // Deployed, the API is served from the same origin under /api.
+    baseURL: import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? "/api" : "http://localhost:8000"),
 });
 
 // Every request carries the Supabase access token; supabase-js refreshes it as needed.

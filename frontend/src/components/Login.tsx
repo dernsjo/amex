@@ -4,18 +4,16 @@ import { kr } from "../api";
 import { supabase } from "../supabase";
 import { ShareBar, Wordmark } from "./ui";
 
-type Mode = "signIn" | "signUp" | "reset" | "link";
+type Mode = "signIn" | "reset" | "link";
 
 const TITLE: Record<Mode, string> = {
     signIn: "Sign in",
-    signUp: "Create your account",
     reset: "Reset your password",
     link: "Sign in by email",
 };
 
 const SUBMIT: Record<Mode, string> = {
     signIn: "Sign in",
-    signUp: "Create account",
     reset: "Email me a reset link",
     link: "Email me a sign-in link",
 };
@@ -132,17 +130,6 @@ const Login = () => {
                 if (error) setError(error.message);
                 return;
             }
-            case "signUp": {
-                const { data, error } = await supabase.auth.signUp({
-                    email,
-                    password,
-                    options: { emailRedirectTo: redirectTo },
-                });
-                if (error) setError(error.message);
-                // Without a session the address must be confirmed first.
-                else if (!data.session) setMessage(`Check ${email} to confirm your address, then sign in.`);
-                return;
-            }
             case "reset": {
                 const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
                 if (error) setError(error.message);
@@ -150,15 +137,16 @@ const Login = () => {
                 return;
             }
             case "link": {
-                const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+                const { error } = await supabase.auth.signInWithOtp({
+                    email,
+                    options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
+                });
                 if (error) setError(error.message);
                 else setMessage(`Check ${email} for a sign-in link.`);
                 return;
             }
         }
     };
-
-    const needsPassword = mode === "signIn" || mode === "signUp";
 
     return (
         <AuthLayout>
@@ -186,14 +174,13 @@ const Login = () => {
                                 required
                             />
                         </label>
-                        {needsPassword && (
+                        {mode === "signIn" && (
                             <label className="field">
-                                <span>Password{mode === "signUp" && ", at least 8 characters"}</span>
+                                <span>Password</span>
                                 <input
                                     className="input"
                                     type="password"
-                                    autoComplete={mode === "signUp" ? "new-password" : "current-password"}
-                                    minLength={mode === "signUp" ? 8 : undefined}
+                                    autoComplete="current-password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
@@ -213,7 +200,6 @@ const Login = () => {
             )}
             <nav className="auth-links" aria-label="Other ways to sign in">
                 {mode !== "signIn" && <button onClick={() => switchTo("signIn")}>Sign in with password</button>}
-                {mode !== "signUp" && <button onClick={() => switchTo("signUp")}>Create an account</button>}
                 {mode !== "reset" && <button onClick={() => switchTo("reset")}>Forgot password?</button>}
                 {mode !== "link" && <button onClick={() => switchTo("link")}>Email me a link instead</button>}
             </nav>

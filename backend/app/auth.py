@@ -63,6 +63,9 @@ def get_current_user(
         raise _unauthorized("Not signed in")
     claims = decode_token(credentials.credentials)
     subject, email = claims["sub"], claims.get("email") or ""
+    # Checked on every request, so taking someone off the list locks them out.
+    if not settings.may_sign_in(email):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account hasn't been given access")
 
     user = db.scalars(select(models.User).where(models.User.auth_subject == subject)).first()
     if user is None:

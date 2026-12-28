@@ -34,6 +34,17 @@ def run_migrations_online() -> None:
         context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=render_as_batch)
         with context.begin_transaction():
             context.run_migrations()
+            if connection.dialect.name == "postgresql":
+                _enable_row_level_security(connection)
+
+
+def _enable_row_level_security(connection) -> None:
+    """Supabase serves the public schema over its Data API to anyone holding the
+    publishable key. With row level security on and no policies that API reads and
+    writes nothing; the backend connects as the tables' owner, which it doesn't bind.
+    Run after every migration so new tables are covered too."""
+    for table in (*target_metadata.tables, "alembic_version"):
+        connection.exec_driver_sql(f'ALTER TABLE IF EXISTS "{table}" ENABLE ROW LEVEL SECURITY')
 
 
 if context.is_offline_mode():

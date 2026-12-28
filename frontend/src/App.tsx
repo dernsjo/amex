@@ -164,9 +164,14 @@ export function Home({ initialHouseholdId = null }: { initialHouseholdId?: numbe
 
     if (error)
         return (
-            <p role="alert" className="alert" style={{ margin: "2rem" }}>
-                {error}
-            </p>
+            <div style={{ margin: "2rem" }}>
+                <p role="alert" className="alert">
+                    {error}
+                </p>
+                <button className="link" onClick={() => supabase.auth.signOut()}>
+                    Sign out
+                </button>
+            </div>
         );
     if (!me) return null;
 
