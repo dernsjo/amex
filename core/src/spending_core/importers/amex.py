@@ -4,10 +4,10 @@ from ..errors import ImportFileError
 from ..money import parse_amount
 from .base import ParsedTransaction, clean_description
 from .dates import parse_date
-from .table import Table, read_table
+from .table import Table
 
 REQUIRED_COLUMNS = ("Datum", "Beskrivning", "Belopp")
-# ISO first; then month-first, which is how pandas.to_datetime read these files in the PoC.
+# ISO first; then month-first, as raw Amex exports have them.
 DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%d.%m.%Y")
 
 
@@ -41,8 +41,3 @@ class AmexSE:
             except ValueError as e:
                 raise ImportFileError(f"Line {row.line}: {e}") from None
         return transactions
-
-
-def parse_amex_csv(content: str | bytes) -> list[ParsedTransaction]:
-    """Parse an Amex CSV export. Raises ImportFileError naming the offending row."""
-    return AmexSE().parse(read_table(content))

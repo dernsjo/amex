@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from spending_core import format_minor, parse_amount
+from spending_core import parse_amount
 
 
 @pytest.mark.parametrize(
@@ -31,11 +31,6 @@ def test_parse_amount(raw, expected):
 def test_parse_amount_rejects_garbage(raw):
     with pytest.raises(ValueError):
         parse_amount(raw)
-
-
-def test_format_minor_round_trips():
-    assert format_minor(-12345) == Decimal("-123.45")
-    assert format_minor(5) == Decimal("0.05")
 
 
 @pytest.mark.parametrize(

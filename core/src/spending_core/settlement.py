@@ -21,17 +21,6 @@ class Allocation(StrEnum):
     EXCLUDED = "excluded"
 
 
-# Labels used by the Streamlit PoC (Swedish) and the current API (English).
-_LABELS = {
-    "delad": Allocation.SHARED,
-    "split": Allocation.SHARED,
-    "utlägg": Allocation.OUTLAY,
-    "outlay": Allocation.OUTLAY,
-    "excludera": Allocation.EXCLUDED,
-    "exclude": Allocation.EXCLUDED,
-}
-
-
 @dataclass(frozen=True)
 class Line:
     amount_minor: int
@@ -60,20 +49,6 @@ class Transfer:
     debtor: Hashable
     creditor: Hashable
     amount: int
-
-
-def allocation_from_label(label: str, members: Iterable[str]) -> tuple[Allocation, str | None]:
-    """Map a legacy 'paid by' label to (allocation, member).
-
-    A label matching a member name means a personal expense for that member.
-    """
-    members = list(members)
-    if label in members:
-        return Allocation.PERSONAL, label
-    try:
-        return _LABELS[label.strip().lower()], None
-    except KeyError:
-        raise ValueError(f"Unknown paid-by label {label!r}; expected a member or one of {sorted(_LABELS)}") from None
 
 
 def settle(lines: Iterable[Line], weights: Mapping[Hashable, int | Fraction]) -> Settlement:

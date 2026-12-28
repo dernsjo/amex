@@ -47,18 +47,6 @@ DEFAULT_RULES: dict[str, list[str]] = {
 
 DEFAULT_CATEGORIES: list[str] = [*DEFAULT_RULES, FALLBACK_CATEGORY]
 
-# Monthly targets in SEK used by the Streamlit PoC; the app stores budgets per user or household.
-DEFAULT_TARGETS_SEK: dict[str, int] = {
-    "Groceries": 5000,
-    "Shopping": 5000,
-    "Eating out": 2000,
-    "Transportation": 2000,
-    "Travel": 2000,
-    "Home/Renovation": 4000,
-    "Other": 4000,
-}
-
-
 def categorize(
     description: str,
     rules: Mapping[str, Sequence[str]] = DEFAULT_RULES,

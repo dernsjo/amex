@@ -1,6 +1,6 @@
 import pytest
 
-from spending_core import DEFAULT_CATEGORIES, DEFAULT_TARGETS_SEK, Categorizer, Rule, categorize
+from spending_core import Categorizer, Rule, categorize
 
 
 @pytest.mark.parametrize(
@@ -24,10 +24,6 @@ def test_first_matching_rule_wins():
 
 def test_custom_fallback():
     assert categorize("nothing", {"A": ["x"]}, fallback="Uncategorized") == "Uncategorized"
-
-
-def test_every_category_has_a_target():
-    assert set(DEFAULT_TARGETS_SEK) == set(DEFAULT_CATEGORIES)
 
 
 # Categorizer: a scope's own rules on top of the defaults

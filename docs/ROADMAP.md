@@ -5,6 +5,8 @@ analysis. Sharing with a household (members, split weights, who owes whom) is an
 optional layer on top. Sized for ~10 users at first, so the effort goes into
 a correct data model and tenant isolation, not infrastructure.
 
+The PoC (a Streamlit app and notebooks in `src/`) has since been removed; it's in git history.
+
 ## 1. What stops being hardcoded
 
 | PoC (hardcoded) | Becomes |

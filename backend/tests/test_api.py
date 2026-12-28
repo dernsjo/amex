@@ -204,7 +204,7 @@ def settlement(client, household_id, month=None):
     return client.get(f"/households/{household_id}/settlement", params={"month": month or this_month()})
 
 
-def test_settlement_matches_poc(couple, axel, ebba):
+def test_settlement_shares_and_outlays(couple, axel, ebba):
     household_id, account_id = couple
     axel_id, ebba_id = user_id(axel), user_id(ebba)
     add(axel, account_id, 1000)

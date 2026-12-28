@@ -47,8 +47,3 @@ def parse_amount(raw: str | int | float | Decimal, decimal_separator: str | None
 def to_minor(value: Decimal) -> int:
     """Convert a major-unit Decimal (kronor) to minor units, rounding half up."""
     return int((value * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
-
-
-def format_minor(minor: int) -> Decimal:
-    """Convert minor units back to a 2-decimal major-unit Decimal."""
-    return (Decimal(minor) / 100).quantize(Decimal("0.01"))
