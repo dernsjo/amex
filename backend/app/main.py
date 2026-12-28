@@ -10,7 +10,12 @@ from .settings import settings
 logger = logging.getLogger(__name__)
 
 # Schema is managed by Alembic: run `alembic upgrade head` before starting.
-app = FastAPI(title="Spending API", openapi_url=None if settings.vercel else "/openapi.json")
+# Deployed, the service receives the public path, /api/...; root_path makes the routes match past it.
+app = FastAPI(
+    title="Spending API",
+    root_path="/api" if settings.vercel else "",
+    openapi_url=None if settings.vercel else "/openapi.json",
+)
 
 
 # Starlette answers an unhandled exception outside every middleware, so that 500

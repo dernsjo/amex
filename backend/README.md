@@ -1,7 +1,7 @@
 # Backend
 
-FastAPI + SQLAlchemy 2.0. Domain logic lives in `../core` (`spending_core`); this
-package only handles HTTP and persistence.
+FastAPI + SQLAlchemy 2.0. Domain logic lives in `spending_core/`, which
+imports no framework; `app/` only handles HTTP and persistence.
 
 ## Database
 Without configuration the API uses a SQLite file at `backend/expenses.db`.
