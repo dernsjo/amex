@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { addMonths, kr, monthName, monthShort } from "../api";
 import type { Trends } from "../api";
 
-/** The Leva mark: one block cut into two shares (60/40) by the motif's gap. */
+/** The Split mark: one block cut into two shares (60/40) by the motif's gap. */
 export const Mark = ({ size = 28 }: { size?: number }) => (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
         <rect x="0" y="0" width="18" height="32" fill="var(--accent, #d0106f)" />
@@ -14,7 +14,7 @@ export const Mark = ({ size = 28 }: { size?: number }) => (
 export const Wordmark = () => (
     <span className="wordmark">
         <Mark />
-        leva
+        split
     </span>
 );
 

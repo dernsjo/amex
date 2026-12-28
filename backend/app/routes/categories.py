@@ -136,7 +136,7 @@ def get_budgets(
     user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Each category's target against spending: shared spending for a household, your own share for you."""
+    """Each category's target against spending: shared and personal spending for a household, your own share for you."""
     result = analysis.budget_month(db, where, user, categories.month_start(month))
     db.commit()
     return result

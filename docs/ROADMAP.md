@@ -120,7 +120,7 @@ categorized by hand.
 ## 5. Budgets and analysis
 
 - **Budgets:** a target per category for every month, with optional overrides per
-  month, for a household (against shared spending) or for yourself (against your
+  month, for a household (against its shared and personal spending) or for yourself (against your
   own share: personal spending plus your weighted part of shared spending).
 - **Analysis endpoints** (no data warehouse needed at this scale). Like budgets, they
   work for yourself or, with `?household_id=`, for a household:

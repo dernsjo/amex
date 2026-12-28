@@ -176,7 +176,7 @@ def test_budget_validation(axel):
     assert axel.get("/budgets", params={"month": "July"}).status_code == 422
 
 
-def test_household_budget_counts_shared_and_mine_counts_my_share(couple, axel, ebba):
+def test_household_budget_counts_shared_and_personal_and_mine_counts_my_share(couple, axel, ebba):
     household_id, account_id = couple
     axel_id, ebba_id = user_id(axel), user_id(ebba)
     axel.patch(f"/households/{household_id}/members/{axel_id}", json={"split_weight": 3})
@@ -191,7 +191,7 @@ def test_household_budget_counts_shared_and_mine_counts_my_share(couple, axel, e
         params = {"month": "2025-07"} | ({"household_id": household} if household else {})
         return client.get("/budgets", params=params).json()["lines"][0]["spent_minor"]
 
-    assert spent(axel, household_id) == spent(ebba, household_id) == 100000
+    assert spent(axel, household_id) == spent(ebba, household_id) == 120000  # not the outlay or the unshared card
     assert spent(axel) == 75000 + 4000
     assert spent(ebba) == 25000 + 20000
 
