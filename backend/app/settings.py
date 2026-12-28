@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -34,6 +34,13 @@ class Settings(BaseSettings):
             if url.startswith(prefix):
                 return "postgresql+psycopg://" + url.removeprefix(prefix)
         return url
+
+    @model_validator(mode="after")
+    def _require_a_real_database_on_vercel(self):
+        """Vercel can't keep a SQLite file, so fail at startup and say what's missing."""
+        if self.vercel and self.database_url.startswith("sqlite"):
+            raise ValueError("DATABASE_URL is not set for this deployment: add it in Vercel and redeploy")
+        return self
 
     def may_sign_in(self, email: str) -> bool:
         allowed = {e.strip().lower() for e in self.allowed_emails.split(",") if e.strip()}
