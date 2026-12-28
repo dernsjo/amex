@@ -107,8 +107,8 @@ const ImportWizard = ({ accounts, onImported, onReview, onAddAccount }: Props) =
     const handleFile = (files: FileList | null) => {
         const f = files?.[0];
         if (!f) return;
-        if (!f.name.toLowerCase().endsWith(".csv")) {
-            setMessage("Please upload a CSV file");
+        if (!/\.(csv|xlsx)$/i.test(f.name)) {
+            setMessage("Please upload a CSV or Excel (.xlsx) file");
             return;
         }
         setFile(f);
@@ -177,7 +177,7 @@ const ImportWizard = ({ accounts, onImported, onReview, onAddAccount }: Props) =
         <div className="view-head">
             <div>
                 <h1 className="head">Import</h1>
-                <p>Bring in a bank or card statement as a CSV export. Nothing is saved until you confirm.</p>
+                <p>Bring in a bank or card statement as a CSV or Excel export. Nothing is saved until you confirm.</p>
             </div>
         </div>
     );
@@ -245,7 +245,7 @@ const ImportWizard = ({ accounts, onImported, onReview, onAddAccount }: Props) =
                         type="file"
                         ref={fileInputRef}
                         className="sr-only"
-                        accept=".csv"
+                        accept=".csv,.xlsx"
                         tabIndex={-1}
                         onChange={(e) => handleFile(e.target.files)}
                     />
@@ -255,7 +255,7 @@ const ImportWizard = ({ accounts, onImported, onReview, onAddAccount }: Props) =
                     <p>
                         {account?.import_config
                             ? "It will be read the same way as the last one."
-                            : "Amex exports are recognized; any other bank's CSV can be mapped column by column."}
+                            : "Amex and Handelsbanken exports are recognized; other banks' files can be mapped column by column."}
                     </p>
                     <button
                         type="button"
@@ -266,7 +266,7 @@ const ImportWizard = ({ accounts, onImported, onReview, onAddAccount }: Props) =
                             fileInputRef.current?.click();
                         }}
                     >
-                        {busy ? "Reading…" : "Choose a CSV file"}
+                        {busy ? "Reading…" : "Choose a file"}
                     </button>
                 </div>
             )}

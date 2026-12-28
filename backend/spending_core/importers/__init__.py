@@ -6,9 +6,10 @@ from ..errors import ImportFileError
 from .amex import AmexSE
 from .base import Importer, ParsedTransaction
 from .csv_mapping import CsvMapping, CsvMappingImporter, guess_mapping
+from .handelsbanken import HandelsbankenSE
 from .table import Row, Table, read_table
 
-BUILTIN_IMPORTERS: tuple[Importer, ...] = (AmexSE(),)
+BUILTIN_IMPORTERS: tuple[Importer, ...] = (AmexSE(), HandelsbankenSE())
 # Below this a built-in importer isn't trusted to pick itself.
 AUTO_DETECT_THRESHOLD = 0.8
 
@@ -77,6 +78,7 @@ __all__ = [
     "AmexSE",
     "CsvMapping",
     "CsvMappingImporter",
+    "HandelsbankenSE",
     "ImportConfig",
     "Importer",
     "ParsedTransaction",
